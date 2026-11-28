@@ -51,7 +51,7 @@ const metadata = {
     <Headline>{category.title}</Headline>
     {
       info && currentPage === 1 && (
-        <div class="mb-10 text-left">
+        <div class="max-w-md mx-auto md:max-w-none mb-10 text-left">
           <p class="text-xl text-muted dark:text-slate-400">{info.description}</p>
           {info.link && (
             <p class="mt-3">

@@ -1,0 +1,59 @@
+---
+title: "Weapons - Devlog 2"
+excerpt: "I made too many weapons. Oops, I guess"
+publishDate: 2026-10-10
+category: PortalDoom Devlogs
+tags:
+  - portaldoom
+  - devlog
+series: "PortalDoom Devlogs"
+seriesOrder: 2
+image: '/images/portaldoom/devlog-2-cover.jpg'
+imageAlt: A player in the sights of 6 shotguns.
+---
+
+import { YouTube } from '@astro-community/astro-embed-youtube';
+
+  ## I Made Too Many Weapons
+  I made too many guns for my game. I just needed a some test guns for the prototype, thought I'd be done pretty quick.
+
+  I wrote in the MVP list: "1 pistol, and 1 rifle" and yet I have a pistol, a rifle, the Halo battle rifle and assault rifle, an Uzi, a shotgun, a sniper, a knife and a rocket launcher. 
+
+  ## How did we get here?
+  I have 2 competing philosophies with my project.
+
+  1. Just get pen to paper and make as much as possible, as quickly as possible. Fail faster so I can move on if it's not fun.
+  2. Take things a bit slower, but make them modular and more robust. There's a bunch of systems I don't want to have to remake every time I have a game idea, especially an idea that I just want to test out.
+
+  I'd really like to be lazy down the line, so the slow approach is winning. At the end of the day, if the prototype for portal doom sucks major ass, I'll want to be able to reuse the weapons I made without needing the rewrite all the code. I'm okay with things taking longer now if it saves me time later.
+
+  I made so many weapons because each weapon is a slight expansion on the systems that all the weapons use. Different fire rate, pellet amount, can it scope in? These all push the limit of what the weapon system can handle.
+
+  ## Weapon Systems
+
+  I will not touch on every system I made in the video, but I will touch on a few that I think are most important. 
+
+  ### Fire Types
+
+  Each weapon has 2 slots for "Fire Types." A Fire Type a bit modular. The examples I have so far are a raycast, a projectile, a melee, as well as scoping using an overlay scene or the weapons ironsights. 
+
+  This way I can configure each weapon's primary and secondary fire behavior. I can have a weapon the shoots bullets via a raycast and has a secondary fire type for a under-barrel grenade. Or can aim down sights. Each weapon can be built to be unique. 
+
+  ### Inventory
+
+  I chose to make an inventory system akin to Half Life. It's basically the classic boomer shooter inventory system just in 2 dimensions. This way the player can hold more weapons. Weapons are grouped to a specific keybind by their role. Every automatic weapon, like the assault rifle or SMG, are on the same keybind You cycle through those.
+
+  This can collapse into the classic boomer shooter inventory by assigning only one weapon per keybind.
+
+  ### Procedural Animations
+
+  A lot of my time with weapons actually went into configuring procedural animation systems. I am not an artist, at least I don't feel like one. I don't want to hand animation idle animations, fire animations, etc. These are all handled procedurally, with an option to still invoke an animation track for extras like a shotgun slide. As much as possible is animated procedurally. 
+
+  This includes weapon sway. Sway from movement, looking around, jumping, flinch, firing, everything. I am still tweaking the values, but each weapon has sway valeues which help assign the "feel" of the weapon. If a weapon feels heavy, it feels like it can do more damage. I can use this to reinforce the damage values and the roles of each weapon. 
+
+  This also makes the weapon feel like it's in a game and not a prototype. It feels much more dynamic.
+
+  ## Video Devlog
+  <div class="not-prose my-8 [&_lite-youtube]:!w-full [&_lite-youtube]:!max-w-none">
+    <YouTube id="R1dNFo1FMBg"/>
+  </div>
