@@ -1,0 +1,20 @@
+---
+title: "Networked Split-Screen - Devlog 6"
+excerpt: "Starting to build out Gameplay, and making sure everybody can play."
+publishDate: 2024-02-17
+category: Castle Wars Devlogs
+tags:
+  - castle-wars
+  - devlog
+series: "Castle Wars Devlogs"
+seriesOrder: 9
+image: '/images/castle-wars/0.0.1-demo6.jpg'
+---
+
+import { YouTube } from '@astro-community/astro-embed-youtube';
+
+Split screen has been on a decline for a while, but it's not hard at all to implement if you do it right. I decided it needed to be tackled close to the start of the prototype so that it would not be a hassle later. 
+
+A player pawn gets spawned for each player in the game, and we attach player drivers (scripts that send input) to each locally controlled player. This way we can control the players on our instance, but don't need to worry about controlling remote players since we wouldn't be able to do that anyways.
+
+<YouTube id="5KI33cSvkqs"/>
