@@ -1,0 +1,77 @@
+---
+title: "The Ugly Stuff - Devlog 1"
+excerpt: "First devlog. The MVP, the philosphy, and the tools"
+publishDate: 2026-05-03
+category: PortalDoom Devlogs
+tags:
+  - portaldoom
+  - devlog
+series: "PortalDoom Devlogs"
+seriesOrder: 1
+image: '/images/portaldoom/devlog-1-cover.jpg'
+imageAlt: A Moody, foggy view of the development world.
+---
+
+import { YouTube } from '@astro-community/astro-embed-youtube';
+
+  ## Concept
+  I finally started working on a new game idea, let's talk about the ugly stuff.
+
+  The concept is: you take DOOM, and you take Portal, and you put them together. I'll call it PortalDoom for now. Super creative. It's my first big game idea since [Castle Wars](/category/castle-wars-devlogs), and first big game idea in Godot. 
+
+  *Note: I'm writing this in November 2026, I released the video devlog back in May. My thoughts on this have changed since.*
+
+  ## Required Reading
+
+  I am a firm believer in the idea that you need to play games to make games. In the same way you could never write without first learning to read. When I have a game idea I usually come up with a required reading list. To
+  1.  see how games handle the genre. What are the commonalities in mechanics and design language? What is taken for granted by the player. What is expected? Once you know the conventions you can build on top of them, or break them entirely.
+  2. make sure I don't copy another game on accident. I want to make something new.
+
+  So here's the list: [DOOM (1993), DOOM II (1994),](https://store.steampowered.com/app/2280/DOOM_DOOM_II/) [DOOM (2016)](https://store.steampowered.com/app/379720/DOOM/), ~~DOOM II (2020)~~ [DOOM Eternal](https://store.steampowered.com/app/782330/DOOM_Eternal/), and [DUSK](https://store.steampowered.com/app/519860/DUSK/). I don't own [DOOM: The Dark Ages](https://store.steampowered.com/app/3017860/DOOM_The_Dark_Ages/) yet and haven't played [ULTRAKILL](https://store.steampowered.com/app/1229490/ULTRAKILL/) or [Bloodthief](https://store.steampowered.com/app/2533600/Bloodthief/), but would like to play them and take notes.
+
+  #### 1. How do these games build the Boomer Shooter Genre?
+  All of these games are single-player shooters with levels full of hordes of enemies. The player moves around the world, rather quickly, in first person. Sometimes they have special abilities like a double jump, a dash, or a clamber. The player amasses an arsenal of weapons, usually guns, to kill enemies with. Weapons have specific roles. Different weapons are effective against different enemies. The player can swap to any weapon at any time, but has to manage the ammo for them independently. There's no reloading mechanic, rather ammo is scarce, so the player runs out quickly, preventing over use of one weapon throughout the game. This keeps the play dynamic since you need to use each weapon differently. Ammo and health pickups are scattered throughout the levels, further incentivizing moving around the level. Levels are usually linear with arena sections, there may be doors which require keys. There are power-ups which temporarily alter the player's abilities, there are secret rooms hidden throughout the levels, and there's an occasional boss fight. 
+
+  #### 2. How do I not copy anyone? 
+  I'll just add portals. This should be easy enough, we figured it out already. There's no technical limitations with Godot that will plague this idea down the line. 
+
+  Now we can make every game developer's favorite thing!
+
+  ## The Design Document
+  A design document! Wooo! I'm not super hardcore about the design document thing. In concept, I think it's great but I don't know where the line is between what I put in here, and what I don't.
+
+  I think fleshing out a game idea fully in a document before you start implementing anything railroads you down a path before you know the game is fun, so instead I'm using the design document as a place to dump all of my ideas, limit my scope, and as living, breathing, documentation.
+
+  To start, I wrote down every idea I had for levels, enemies, art, weapons, anything. Just to get the ideas out of my head. Unfortunately, that's the way that my brain works, it is idea time all the time, and idea time gets in the way of doing time. There's a lot of doing time I need to put in to this.
+
+  This document is going to change over time, as will the game. If something is not fun, it's gotta go, even if I wrote it in the doc, sorry. I also want to use the document to limit the MVP. MVP is game slang for the prototype. It's like tasting the cookie dough so you know the cookie you bake will be good. We will not be tasting dough today, just making the tray to put it on. This is the ugly stuff.
+
+  ## "Boilerplate"
+  This is the "boilerplate". For this project it's the stuff you'd see in an "FPS starter kit." The basic systems every FPS game needs. Character movement, health, interaction, respawning, menus, etc. I like making this stuff myself because I have a hard time digesting and understanding a large code base built by someone else. So I wrote it myself.
+
+  Enter the "Weekie Engine", a narcissistically-named GitHub repository containing a collection of systems that I can use in multiple FPS games, all packed into one hefty Godot add-on. It's not production ready in the slightest, so it will not be made public for a while. Though that is the intention.
+
+  The "Weekie Engine" has my character movement states, crouching, jumping, crouch-jumping, noclip for debugging, surfing because I got carried away, camera states, separate menu and HUD systems, split-screen input handling and local player management, a health system, an interaction system, a death and respawn system, localization, and a debug console. 
+
+  Weapons and enemies are missing, I will be adding those later.
+
+  ## The MVP
+  In fact, those are both going to be in the MVP. The general list for the MVP is 
+  - 2 Weapons, a pistol and rifle
+  - An inventory system to manage the weapons
+  - The complete level system, from spawning in to finishing the level, keeping track of the level timer and score as we go along
+  - 1 Level
+  - 2 types of enemies, like the grunt soldier and the Imp from DOOM's E1M1.
+  - Weapon, Ammo, and Health pickups
+  - 1 Secret Room
+  - 1 Key-Door
+  - An attempt at the portal gun
+
+  This game specifically is going to be "strictly singleplayer", because my dreams of local and networked multiplayer have gotten in my way in the past. Though that has already steeped into the "Weekie Engine" since it has split-screen local multiplayer support.
+
+  Any other ideas I have while working on the MVP need to go into the idea vault. Again, idea time gets in the way of doing time. If my plan doesn't work well, we'll find out later. Stay tuned.
+
+  ## Video Devlog
+  <div class="not-prose my-8 [&_lite-youtube]:!w-full [&_lite-youtube]:!max-w-none">
+    <YouTube id="gw0II6DdNXM"/>
+  </div>

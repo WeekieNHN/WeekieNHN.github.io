@@ -1,0 +1,123 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+const metadata = {
+  title: 'Contact',
+  description: 'Get in touch, find me on social media, or support my work.',
+};
+// TODO: paste your Formspree form ID here (the part after /f/ in the endpoint URL, e.g. "xyzabcde").
+const FORMSPREE_ID = 'xkjrlwln';
+const socials = [
+  { label: 'YouTube', href: 'https://youtube.com/@weekie' },
+  { label: 'Bluesky', href: 'https://bsky.app/profile/weekiepedia.org' },
+  { label: 'Patreon', href: 'https://www.patreon.com/c/Weekie' },
+  { label: 'Instagram', href: 'https://www.instagram.com/weekie_nhn' },
+  { label: 'Itch.io', href: 'https://weekie.itch.io/' },
+  { label: 'GitHub', href: 'https://github.com/WeekieNHN' },
+];
+const supportLinks = [
+  { label: 'Join my Patreon', href: 'https://www.patreon.com/Weekie' },
+];
+const linkClass = 'text-primary underline underline-offset-4 hover:text-accent';
+const h2Class =
+  "mt-10 mb-3 font-heading text-2xl font-bold text-heading before:mr-2 before:text-muted";
+const listClass = 'mb-4 list-inside list-disc space-y-1 text-muted marker:text-muted';
+const fieldClass =
+  'w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-default shadow-sm placeholder:text-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:border-slate-600 dark:bg-slate-900';
+const labelClass = 'mb-1 block text-sm text-muted';
+---
+<Layout metadata={metadata}>
+  <section class="mx-auto max-w-3xl px-4 py-12 font-mono sm:px-6 md:py-16">
+    <h1
+      class="mb-4 font-heading text-4xl font-bold leading-tight text-heading before:mr-2 before:text-muted"
+    >
+      Contact
+    </h1>
+    <p class="mb-6 text-muted">
+      Do I fit your job opening? Do you have a cool idea? Wanna talk games?
+      <strong class="text-heading"> Let's connect!</strong>
+    </p>
+    <form id="contact-form" action={`https://formspree.io/f/${FORMSPREE_ID}`} method="POST" class="space-y-4 rounded-md border border-gray-200 bg-gray-100 p-6 dark:border-slate-700 dark:bg-slate-800">
+      <div>
+        <label for="name" class={labelClass}>Name</label>
+        <input type="text" id="name" name="name" required autocomplete="name" class={fieldClass} />
+      </div>
+      <div>
+        <label for="email" class={labelClass}>Email</label>
+        <input type="email" id="email" name="email" required autocomplete="email" class={fieldClass} />
+      </div>
+      <div>
+        <label for="message" class={labelClass}>Message</label>
+        <textarea id="message" name="message" rows="6" required class={fieldClass}></textarea>
+      </div>
+      <!-- Honeypot: hidden from people, bots tend to fill it in. Formspree discards these submissions. -->
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+      <div class="flex items-center gap-4">
+        <button type="submit" class="btn-primary">Send message</button>
+        <p id="form-status" role="status" aria-live="polite" class="text-sm text-muted"></p>
+      </div>
+    </form>
+    <h2 class={h2Class}>Socials</h2>
+    <p class="mb-4 text-muted">You can find me on:</p>
+    <ul class={listClass}>
+      {
+        socials.map((s) => (
+          <li>
+            <a href={s.href} class={linkClass} target="_blank" rel="noopener noreferrer">
+              {s.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <h2 class={h2Class}>Support me</h2>
+    <p class="mb-4 text-muted">
+      If you like reading my articles or enjoy the things I make, you can throw some money at me so I can keep doing
+      it!
+    </p>
+    <ul class={listClass}>
+      {
+        supportLinks.map((s) => (
+          <li>
+            <a href={s.href} class={linkClass} target="_blank" rel="noopener noreferrer">
+              {s.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Layout>
+
+<script>
+  // Submit via fetch so the visitor stays on the page. Without JS the form still works as a normal POST.
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const status = document.getElementById('form-status');
+
+  if (form && status) {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+      if (button) button.disabled = true;
+      status.textContent = 'Sending...';
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+
+        if (response.ok) {
+          form.reset();
+          status.textContent = 'Thanks! Your message was sent.';
+        } else {
+          status.textContent = 'Something went wrong. Please try again.';
+        }
+      } catch {
+        status.textContent = 'Network error. Please try again.';
+      } finally {
+        if (button) button.disabled = false;
+      }
+    });
+  }
+</script>

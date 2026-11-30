@@ -1,0 +1,48 @@
+---
+title: "The End"
+excerpt: "What killed Castle Wars and why that's okay."
+publishDate: 2026-11-29
+category: Castle Wars Devlogs
+tags:
+  - castle-wars
+  - devlog
+series: "Castle Wars Devlogs"
+seriesOrder: 15
+image: '/images/castle-wars/closure.jpg'
+---
+
+import { YouTube } from '@astro-community/astro-embed-youtube';
+
+I think it's easier to understand the ending of Castle Wars (the project) if I condense the last few updates together.
+
+## Devlog 12 - May 25, 2024
+
+It was at this point in development when I started testing with latency and I noticed I was having some issues with client side prediction. There was a good bit of movement jitter on non-server clients, likley caused by the character controller's prediction being innaccurate from the server's interpretation. The local movement was being overriden by the data coming back from the server, near constantly.
+
+I wanted to test some fixes so I made [Knockback Arena](/games/knockback-arena) as a small project. Really, it was a primitive version of what became Knockback Arena, it was multiplayer just to test. Very basic character controller. Still had jitter. Both projects used Easy Character Movement 2 which was support to "just work" with Fishnet, but I'd clearly messed something up.
+
+After a couple weeks of troubleshooting I decided to pursue Knockback Arena as a local-multiplayer-only game (split-screen). I had some feelers and ongoing conversations about ECM2 in the Fishnet Discord and was hoping that other people would figure out the solution while I worked on this other project. Long story short, that never happened.
+
+## Devlog 13 - Sept. 21, 2024
+
+Late in the summer (after moving, and working on various smaller projects) I tried Godot. I woke up one day and felt compelled to try it. I was in a bit of a rut with Unity and I guess I felt it would fix things.
+
+<YouTube id="Edv-xI_29AE"/>
+
+I liked how lightweight Godot was, and how quickly I was able to get characters synced over the network. I made a hasty decision to port Castle Wars to Godot.
+
+<YouTube id="tXGm7u8A1Hc"/>
+
+I was able to get a lobby setup and working over either ENet (using IP Address) or Steam (using GodotSteam and SteamMultiplayerPeer). I also got network-synced loading of a map, so the project has a complete lobby cycle (Lobby -> Game -> Lobby...). There's a few bugs with it but it worked pretty well, pretty quickly.
+
+## Back Burner - Nov. 30, 2024
+
+Everything seemed to be going better, but after a few weeks of work in Godot I just began to feel uninspired. Like the iron was no longer hot. I'd had more success and more fulfillment from working on smaller projects, and I yearned to release something.
+
+That meant putting Castle Wars down to focus on making something smaller. Something I could actually realease. I ended up get a non-game-dev job, and getting super side tracked. I still haven't made something quicker. 
+
+<YouTube id="ylV_LHMHTwA"/>
+
+It's been 2 years since then, almost to the day, and to be honest my day job consumes more of my life than I wanted it to. I did some work breifly with a non-profit studio (kind of a scam, different convo for a different day).
+
+Castle Wars has been put on the back burner, I don't really find inspiration to work on it anymore. I took as much as I could and worked in into the prototype for [Portaldoom](/games/portaldoom). 

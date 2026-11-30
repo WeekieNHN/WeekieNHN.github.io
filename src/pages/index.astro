@@ -1,0 +1,502 @@
+---
+import { Icon } from 'astro-icon/components';
+import Layout from '~/layouts/PageLayout.astro';
+import { getCollection } from 'astro:content';
+import { getPermalink } from '~/utils/permalinks';
+import { getFormattedDate } from '~/utils/utils';
+import TwitchLive from '~/components/feed/TwitchLive.astro';
+import { getYouTubeVideos } from '~/utils/youtube';
+import { getBlueskyPosts } from '~/utils/bluesky';
+import { blogs } from '~/data/categoryInfo'; 
+
+const metadata = { title: 'Weekiepedia' };
+
+// How many items to show from each source. 
+const VIDEO_COUNT = 10;
+const BLUESKY_COUNT = 10;
+const BLOG_COUNT = 10;
+
+// Hostnames that count as your own site when a Bluesky post links to a blog post.
+const SITE_HOSTS = ['weekienhn.github.io', 'weekiepedia.org'];
+
+const allVideos = await getYouTubeVideos(50);
+const videos = allVideos.slice(0, VIDEO_COUNT);
+
+const allPosts = (await getCollection('post')).filter((p) => !p.data.draft);
+const posts = [...allPosts]
+  .sort((a, b) => (b.data.publishDate?.getTime() ?? 0) - (a.data.publishDate?.getTime() ?? 0))
+  .slice(0, BLOG_COUNT);
+
+// Cross-post detection: a Bluesky post that links to one of your videos or blog posts
+// is dropped, and the video or blog card is kept instead.
+const trimPath = (p: string) => '/' + p.replace(/^\/+|\/+$/g, '');
+const videoIds = new Set(allVideos.map((v) => v.id));
+const blogPaths = new Set(allPosts.map((p) => trimPath(getPermalink(p.id, 'post'))));
+
+const youtubeId = (url: string) =>
+  url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/)?.[1];
+
+const isCrossPost = (links: string[]) =>
+  links.some((link) => {
+    const id = youtubeId(link);
+    if (id && videoIds.has(id)) return true;
+    try {
+      const u = new URL(link);
+      return SITE_HOSTS.includes(u.hostname) && blogPaths.has(trimPath(u.pathname));
+    } catch {
+      return false;
+    }
+  });
+
+const allSkeets = await getBlueskyPosts(100);
+const keptSkeets = allSkeets.filter((s) => !isCrossPost(s.links));
+const skeets = keptSkeets.slice(0, BLUESKY_COUNT);
+
+console.log(
+  `[feed] videos=${videos.length} bluesky=${skeets.length} (dropped ${allSkeets.length - keptSkeets.length} cross-posts) blog=${posts.length}`
+);
+
+// Cards are always dark now, so the badges use the dark-mode colors in both themes.
+const badgeClass = {
+  Video: 'bg-red-900/40 text-red-300',
+  Blog: 'bg-blue-900/40 text-blue-300',
+  Bluesky: 'bg-sky-900/40 text-sky-300',
+};
+
+// Solid black to match the header and footer.
+const cardClass = 'overflow-hidden rounded-lg border border-gray-500 bg-zinc-900 text-white';
+
+const buttonClass =
+  'inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-gray-800 bg-black text-white font-semibold text-sm hover:bg-gray-800 transition';
+
+const feed = [
+  ...videos.map((v) => ({
+    type: 'Video',
+    id: v.id,
+    title: v.title,
+    date: v.published,
+    href: v.url,
+    external: true,
+    image: v.thumbnail,
+    images: [],
+    text: v.description,
+  })),
+  ...skeets.map((s) => ({
+    type: 'Bluesky',
+    id: s.id,
+    title: '',
+    date: s.date,
+    href: s.url,
+    external: true,
+    image: '',
+    images: s.images,
+    text: s.text,
+  })),
+  ...posts.map((p) => ({
+    type: 'Blog',
+    id: p.id,
+    title: p.data.title,
+    date: p.data.publishDate ?? new Date(0),
+    href: getPermalink(p.id, 'post'),
+    external: false,
+    image: '',
+    images: [],
+    text: p.data.excerpt ?? '',
+  })),
+].sort((a, b) => b.date.getTime() - a.date.getTime());
+---
+
+<Layout metadata={metadata}>
+  <section class="px-4 md:px-6 py-12 sm:py-16 mx-auto max-w-5xl text-white">
+    <TwitchLive endpoint="https://twitch-live.cnweekie.workers.dev" channel="weekienhn" />
+
+    <h1 class="text-4xl md:text-5xl font-bold font-heading tracking-tighter mb-4 text-white">Latest</h1>
+
+    <p class="text-lg text-gray-300 mb-4 max-w-2xl">
+      Everything I've screamed into the void recently.
+    </p>
+
+    <div id="feed" class="invisible">
+      <ul class="space-y-6">
+        {
+          feed.map((item, index) => (
+            <li data-feed-item data-index={index}>
+              {item.type === 'Bluesky' ? (
+                <article class={cardClass}>
+                  {item.images.length > 0 && (
+                    <div class:list={['grid gap-0.5', item.images.length === 1 ? 'grid-cols-1' : 'grid-cols-2']}>
+                      {item.images.map((img, i) => (
+                        <button
+                          type="button"
+                          data-gallery={item.id}
+                          data-full={img.full}
+                          data-alt={img.alt}
+                          aria-label={img.alt ? `View image: ${img.alt}` : 'View image'}
+                          class:list={[
+                            'block overflow-hidden cursor-zoom-in',
+                            item.images.length === 3 && i === 0 ? 'col-span-2' : '',
+                          ]}
+                        >
+                          <img
+                            src={img.thumb}
+                            alt={img.alt}
+                            loading="lazy"
+                            style={
+                              item.images.length === 1
+                                ? `aspect-ratio: ${img.ratio ?? 1.5}; max-height: 24rem;`
+                                : undefined
+                            }
+                            class:list={[
+                              'w-full object-cover hover:opacity-90 transition',
+                              item.images.length > 1 ? 'aspect-square' : '',
+                            ]}
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <div class="p-5">
+                    <p class="text-sm text-gray-400 mb-1">
+                      <span
+                        class:list={[
+                          'inline-block px-2 py-0.5 mr-2 rounded text-xs font-semibold',
+                          badgeClass[item.type],
+                        ]}
+                      >
+                        {item.type}
+                      </span>
+                      {getFormattedDate(item.date)}
+                    </p>
+                    {item.text && <p class="mt-2 text-gray-300 whitespace-pre-line">{item.text}</p>}
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-block mt-3 text-sm text-white underline hover:text-gray-300"
+                    >
+                      View on Bluesky →
+                    </a>
+                  </div>
+                </article>
+              ) : item.type === 'Video' ? (
+                <article class={cardClass}>
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group relative block"
+                    aria-label={`Watch on YouTube: ${item.title}`}
+                  >
+                    <img
+                      src={item.image}
+                      alt=""
+                      loading="lazy"
+                      class="w-full aspect-video object-cover group-hover:opacity-90 transition"
+                    />
+                    <span class="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded bg-black/75 px-2 py-1 text-xs font-semibold text-white group-hover:bg-red-600 transition">
+                      <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-white" aria-hidden="true">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                      Watch
+                    </span>
+                  </a>
+                  <div class="p-5">
+                    <p class="text-sm text-gray-400 mb-1">
+                      <span
+                        class:list={[
+                          'inline-block px-2 py-0.5 mr-2 rounded text-xs font-semibold',
+                          badgeClass[item.type],
+                        ]}
+                      >
+                        {item.type}
+                      </span>
+                      {getFormattedDate(item.date)}
+                    </p>
+                    <h2 class="text-xl sm:text-2xl font-bold font-heading text-white">{item.title}</h2>
+                    {
+                      item.text && (
+                        <p class="mt-2 text-gray-300 whitespace-pre-line line-clamp-4">{item.text}</p>
+                      )
+                    }
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-block mt-3 text-sm text-white underline hover:text-gray-300"
+                    >
+                      Watch on YouTube →
+                    </a>
+                  </div>
+                </article>
+              ) : (
+                <a href={item.href} class:list={['block hover:border-gray-600 transition', cardClass]}>
+                  <div class="p-5">
+                    <p class="text-sm text-gray-400 mb-1">
+                      <span
+                        class:list={[
+                          'inline-block px-2 py-0.5 mr-2 rounded text-xs font-semibold',
+                          badgeClass[item.type],
+                        ]}
+                      >
+                        {item.type}
+                      </span>
+                      {getFormattedDate(item.date)}
+                    </p>
+                    <h2 class="text-xl sm:text-2xl font-bold font-heading text-white">{item.title}</h2>
+                    {item.text && <p class="mt-2 text-gray-300">{item.text}</p>}
+                  </div>
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="mt-14 text-center">
+      <h2 class="text-2xl font-bold font-heading mb-6 text-white">Keep reading</h2>
+
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="https://youtube.com/@weekie" target="_blank" rel="noopener noreferrer" class={buttonClass}>
+          <Icon name="tabler:brand-youtube" class="w-5 h-5" />
+          More videos on YouTube
+        </a>
+        <a
+          href="https://bsky.app/profile/weekiepedia.org"
+          target="_blank"
+          rel="noopener noreferrer"
+          class={buttonClass}
+        >
+          <Icon name="tabler:brand-bluesky" class="w-5 h-5" />
+          More posts on Bluesky
+        </a>
+      </div>
+
+      <p class="mt-8 mb-3 text-sm text-gray-300">Blogs</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        {
+          blogs.map((blog) => (
+            <a href={getPermalink(blog.slug, 'category')} class={buttonClass}>
+              {blog.text}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+
+    <noscript><style>#feed { visibility: visible !important; }</style></noscript>
+
+    <script>
+      const desktop = window.matchMedia('(min-width: 768px)');
+      let resizeTimer: number | undefined;
+      let lastWidth = window.innerWidth;
+
+      function layoutFeed() {
+        const feed = document.getElementById('feed');
+        if (!feed) return;
+
+        const items = Array.from(feed.querySelectorAll<HTMLElement>('[data-feed-item]')).sort(
+          (a, b) => Number(a.dataset.index) - Number(b.dataset.index)
+        );
+        const columnCount = desktop.matches ? 2 : 1;
+
+        const columns = Array.from({ length: columnCount }, () => {
+          const ul = document.createElement('ul');
+          ul.className = 'flex flex-col gap-6 flex-1 min-w-0';
+          return ul;
+        });
+
+        feed.replaceChildren(...columns);
+        feed.className = 'flex items-start gap-6';
+
+        // Newest first: each card goes into whichever column is currently shorter.
+        for (const item of items) {
+          const shortest = columns.reduce((a, b) => (a.offsetHeight <= b.offsetHeight ? a : b));
+          shortest.appendChild(item);
+        }
+      }
+
+      document.addEventListener('astro:page-load', () => {
+        layoutFeed();
+        document.fonts?.ready.then(layoutFeed);
+      });
+
+      desktop.addEventListener('change', layoutFeed);
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth === lastWidth) return; // ignore mobile address-bar resizes
+        lastWidth = window.innerWidth;
+        clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(layoutFeed, 150);
+      });
+    </script>
+
+    <!-- Bluesky image gallery (lightbox) -->
+    <script>
+      const LIGHTBOX_ID = 'bsky-lightbox';
+      let group: HTMLElement[] = [];
+      let current = 0;
+
+      function getLightbox(): HTMLDialogElement {
+        const existing = document.getElementById(LIGHTBOX_ID) as HTMLDialogElement | null;
+        if (existing?.isConnected) return existing;
+
+        const dialog = document.createElement('dialog');
+        dialog.id = LIGHTBOX_ID;
+        dialog.setAttribute('aria-label', 'Image gallery');
+        dialog.innerHTML = `
+          <button type="button" data-lb="close" aria-label="Close gallery">&times;</button>
+          <button type="button" data-lb="prev" aria-label="Previous image">&#8249;</button>
+          <figure>
+            <img alt="" />
+            <figcaption></figcaption>
+          </figure>
+          <button type="button" data-lb="next" aria-label="Next image">&#8250;</button>
+        `;
+        document.body.appendChild(dialog);
+
+        dialog.addEventListener('click', (e) => {
+          const target = e.target as HTMLElement;
+          const action = target.closest<HTMLElement>('[data-lb]')?.dataset.lb;
+          if (action === 'close') dialog.close();
+          else if (action === 'prev') step(-1);
+          else if (action === 'next') step(1);
+          // Click on the dark area around the image closes it.
+          else if (target === dialog) dialog.close();
+        });
+
+        dialog.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft') step(-1);
+          else if (e.key === 'ArrowRight') step(1);
+        });
+
+        dialog.addEventListener('close', () => {
+          document.body.classList.remove('overflow-hidden');
+        });
+
+        return dialog;
+      }
+
+      function show(index: number) {
+        const trigger = group[index];
+        if (!trigger) return;
+        current = index;
+
+        const dialog = getLightbox();
+        const img = dialog.querySelector('img') as HTMLImageElement;
+        const caption = dialog.querySelector('figcaption') as HTMLElement;
+        const prev = dialog.querySelector('[data-lb="prev"]') as HTMLElement;
+        const next = dialog.querySelector('[data-lb="next"]') as HTMLElement;
+
+        const alt = trigger.dataset.alt ?? '';
+        img.src = trigger.dataset.full ?? '';
+        img.alt = alt;
+        caption.textContent = group.length > 1 ? `${index + 1} / ${group.length}${alt ? ' · ' + alt : ''}` : alt;
+        prev.hidden = next.hidden = group.length < 2;
+      }
+
+      function step(delta: number) {
+        if (group.length < 2) return;
+        show((current + delta + group.length) % group.length);
+      }
+
+      // One delegated listener, so it keeps working after the feed is rearranged into columns.
+      document.addEventListener('click', (e) => {
+        const trigger = (e.target as HTMLElement).closest<HTMLElement>('button[data-gallery]');
+        if (!trigger) return;
+
+        const id = trigger.dataset.gallery ?? '';
+        group = Array.from(document.querySelectorAll<HTMLElement>('button[data-gallery]')).filter(
+          (b) => b.dataset.gallery === id
+        );
+
+        const dialog = getLightbox();
+        show(group.indexOf(trigger));
+        if (!dialog.open) dialog.showModal();
+        document.body.classList.add('overflow-hidden');
+      });
+    </script>
+  </section>
+</Layout>
+
+<style is:global>
+  #bsky-lightbox {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(0, 0, 0, 0.92);
+    color: #fff;
+  }
+
+  #bsky-lightbox[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  #bsky-lightbox::backdrop {
+    background: rgba(0, 0, 0, 0.92);
+  }
+
+  #bsky-lightbox figure {
+    margin: 0;
+    max-width: min(92vw, 1400px);
+    text-align: center;
+  }
+
+  #bsky-lightbox img {
+    max-width: 100%;
+    max-height: 82vh;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+
+  #bsky-lightbox figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: #d1d5db;
+  }
+
+  #bsky-lightbox button {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    border: 0;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  #bsky-lightbox button:hover {
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  #bsky-lightbox button[hidden] {
+    display: none;
+  }
+
+  #bsky-lightbox [data-lb='close'] {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+  }
+
+  @media (max-width: 640px) {
+    #bsky-lightbox button[data-lb='prev'],
+    #bsky-lightbox button[data-lb='next'] {
+      width: 2.25rem;
+      height: 2.25rem;
+      font-size: 1.5rem;
+    }
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+import Features2 from '~/components/widgets/Features2.astro';
+import Features3 from '~/components/widgets/Features3.astro';
+import Hero from '~/components/widgets/Hero.astro';
+import Stats from '~/components/widgets/Stats.astro';
+import Steps2 from '~/components/widgets/Steps2.astro';
+import Team from '~/components/widgets/Team.astro';
+import Timeline from '~/components/widgets/Timeline.astro';
+import Layout from '~/layouts/PageLayout.astro';
+
+const metadata = {
+  title: 'About',
+  description:
+    'What is Weekiepedia?',
+};
+
+const h2Class = 'mt-10 mb-3 font-heading text-2xl font-bold text-heading';
+
+---
+
+<Layout metadata={metadata}>
+  <section class="mx-auto max-w-3xl px-4 py-12 font-mono sm:px-6 md:py-16">
+    <h1 class="mb-4 font-heading text-4xl font-bold leading-tight text-heading">About</h1>
+    <p class="mb-4 text-muted">
+      My name is Frank, I go by 'Weekie' on the internet. This is the collection of everything I want to share. I have a computer science degree (whatever that means anymore) because I loved programming and wanted to learn to make games.
+    </p>
+    <p class="mb-4 text-muted">
+      I've realeased a few games, would highly recommend you check them out. Poke around the site a bit, and let me know if you break anything.
+    </p>
+  </section>
+</Layout>
