@@ -17,6 +17,9 @@ import astrowind from './vendor/integration';
 
 import { readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter';
 
+import starlight from '@astrojs/starlight';
+import astroExpressiveCode from 'astro-expressive-code';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const hasExternalScripts = false;
@@ -49,53 +52,50 @@ export default defineConfig({
   ],
 
   integrations: [
-    sitemap(),
-    mdx(),
+    sitemap(), 
+    astroExpressiveCode(),
+    mdx(), 
     icon({
-      // Local SVG icons (used as <Icon name="file-name" />) live next to the other assets.
-      iconDir: 'src/assets/icons',
-      include: {
-        tabler: ['*'],
-        'flat-color-icons': [
-          'template',
-          'gallery',
-          'approval',
-          'document',
-          'advertising',
-          'currency-exchange',
-          'voice-presentation',
-          'business-contact',
-          'database',
-        ],
+    // Local SVG icons (used as <Icon name="file-name" />) live next to the other assets.
+    iconDir: 'src/assets/icons',
+    include: {
+      tabler: ['*'],
+      'flat-color-icons': [
+        'template',
+        'gallery',
+        'approval',
+        'document',
+        'advertising',
+        'currency-exchange',
+        'voice-presentation',
+        'business-contact',
+        'database',
+      ],
+    },
+  }), ...whenExternalScripts(() =>
+    partytown({
+      config: { forward: ['dataLayer.push'] },
+    })
+  ), compress({
+    // csso off on purpose: its parser doesn't understand the media range
+    // syntax Tailwind v4 emits for breakpoints (`@media (width>=48rem)`) and
+    // silently drops every one of those blocks — the site then renders as if
+    // all `md:`/`lg:` classes were missing. lightningcss parses it correctly.
+    CSS: { csso: false, lightningcss: { minify: true } },
+    HTML: {
+      'html-minifier-terser': {
+        removeAttributeQuotes: false,
       },
-    }),
-
-    ...whenExternalScripts(() =>
-      partytown({
-        config: { forward: ['dataLayer.push'] },
-      })
-    ),
-
-    compress({
-      // csso off on purpose: its parser doesn't understand the media range
-      // syntax Tailwind v4 emits for breakpoints (`@media (width>=48rem)`) and
-      // silently drops every one of those blocks — the site then renders as if
-      // all `md:`/`lg:` classes were missing. lightningcss parses it correctly.
-      CSS: { csso: false, lightningcss: { minify: true } },
-      HTML: {
-        'html-minifier-terser': {
-          removeAttributeQuotes: false,
-        },
-      },
-      Image: false,
-      JavaScript: true,
-      SVG: false,
-      Logger: 1,
-    }),
-
-    astrowind({
-      config: './src/config.yaml',
-    }),
+    },
+    Image: false,
+    JavaScript: true,
+    SVG: false,
+    Logger: 1,
+  }), astrowind({
+    config: './src/config.yaml',
+  }), starlight({
+    title: 'Weekiepedia Docs',
+  }),
   ],
 
   image: {

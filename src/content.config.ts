@@ -1,4 +1,6 @@
 import { defineCollection } from 'astro:content';
+import { docsLoader } from '@astrojs/starlight/loaders';
+import { docsSchema } from '@astrojs/starlight/schema';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
@@ -74,4 +76,5 @@ const postCollection = defineCollection({
 
 export const collections = {
   post: postCollection,
+  docs: defineCollection({ loader: docsLoader(), schema: docsSchema() }),
 };
