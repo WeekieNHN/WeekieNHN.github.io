@@ -90,4 +90,14 @@ export const games: Game[] = [
     releaseDate: '2021-09-04',
     url: '/category/castle-wars-devlogs',
   },
+  {
+    title: 'Counter Strike Prop',
+    subtitle: 'Counter Strike in Real Life',
+    cover: '/images/csgo-prop/card-cover.jpg',
+    description: 'A touch-screened box I made with a Raspberry Pi and Pygame to play counter strike\'s defuse game mode in real life with my friends and some nerf guns.',
+    tags: ['IRL', 'Raspberry Pi', 'Python'],
+    // no releaseDate: in development
+    releaseDate: '2021-09-04',
+    url: '/games/csgo-prop',
+  },
 ];
